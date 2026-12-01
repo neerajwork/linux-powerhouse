@@ -6,15 +6,19 @@ import enApp from "../../src/localization/resources/en/app.json" with { type: "j
 import knApp from "../../src/localization/resources/kn/app.json" with { type: "json" };
 import enCommon from "../../src/localization/resources/en/common.json" with { type: "json" };
 import knCommon from "../../src/localization/resources/kn/common.json" with { type: "json" };
+import enDashboard from "../../src/localization/resources/en/dashboard.json" with { type: "json" };
+import knDashboard from "../../src/localization/resources/kn/dashboard.json" with { type: "json" };
 
 const resources = {
   en: {
     app: enApp,
     common: enCommon,
+    dashboard: enDashboard,
   },
   kn: {
     app: knApp,
     common: knCommon,
+    dashboard: knDashboard,
   },
 };
 
@@ -26,7 +30,7 @@ async function createI18n(lng = "en", customResources = resources) {
     lng,
     fallbackLng: "en",
     supportedLngs: ["en", "kn"],
-    ns: ["app", "common"],
+    ns: ["app", "common", "dashboard"],
     defaultNS: "app",
   });
 
@@ -108,4 +112,59 @@ test("i18next falls back to English for an unsupported language", async () => {
   assert.equal(instance.resolvedLanguage, "en");
   assert.equal(instance.t("tagline"), "Powerful Linux. Simplified.");
   assert.equal(instance.t("actions.save", { ns: "common" }), "Save");
+});
+
+
+test("i18next resolves English dashboard translations and interpolation", async () => {
+  const instance = await createI18n();
+
+  assert.equal(instance.t("operatingSystem", { ns: "dashboard" }), "Operating System");
+  assert.equal(instance.t("availableOf", {
+    ns: "dashboard",
+    total: "16 GB",
+  }), "available of 16 GB");
+  assert.equal(instance.t("logicalCpuCores", {
+    ns: "dashboard",
+    count: 4,
+  }), "4 logical CPU cores");
+});
+
+test("i18next resolves Kannada dashboard translations and interpolation", async () => {
+  const instance = await createI18n("kn");
+
+  assert.equal(instance.t("operatingSystem", { ns: "dashboard" }), "ಆಪರೇಟಿಂಗ್ ಸಿಸ್ಟಮ್");
+  assert.equal(instance.t("availableOf", {
+    ns: "dashboard",
+    total: "16 GB",
+  }), "ಒಟ್ಟು 16 GB ರಲ್ಲಿ ಲಭ್ಯ");
+});
+
+test("i18next switches dashboard translations between English and Kannada", async () => {
+  const instance = await createI18n();
+
+  assert.equal(instance.t("kernel", { ns: "dashboard" }), "Kernel");
+
+  await instance.changeLanguage("kn");
+
+  assert.equal(instance.t("kernel", { ns: "dashboard" }), "ಕರ್ನಲ್");
+
+  await instance.changeLanguage("en");
+
+  assert.equal(instance.t("kernel", { ns: "dashboard" }), "Kernel");
+});
+
+test("i18next falls back to English for missing Kannada dashboard translations", async () => {
+  const fallbackResources = {
+    ...resources,
+    kn: {
+      ...resources.kn,
+      dashboard: {
+        operatingSystem: "ಆಪರೇಟಿಂಗ್ ಸಿಸ್ಟಮ್",
+      },
+    },
+  };
+
+  const instance = await createI18n("kn", fallbackResources);
+
+  assert.equal(instance.t("kernel", { ns: "dashboard" }), "Kernel");
 });

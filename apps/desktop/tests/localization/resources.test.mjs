@@ -88,3 +88,55 @@ test("Kannada application resources provide complete shell translations", async 
   assert.equal(app.actions.refreshing, "ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ…");
   assert.ok(app.errors.readSystemData.includes("{{error}}"));
 });
+
+test("English dashboard resources provide all dashboard translations", async () => {
+  const dashboard = await loadResource("en/dashboard.json");
+
+  assert.equal(dashboard.operatingSystem, "Operating System");
+  assert.equal(dashboard.versionUnavailable, "Version unavailable");
+  assert.equal(dashboard.kernel, "Kernel");
+  assert.equal(dashboard.memory, "Memory");
+  assert.ok(!dashboard.availableOf.includes("{{available}}"));
+  assert.ok(dashboard.availableOf.includes("{{total}}"));
+  assert.equal(dashboard.uptime, "Uptime");
+  assert.ok(dashboard.logicalCpuCores_one);
+  assert.ok(dashboard.logicalCpuCores_other);
+  assert.equal(dashboard.storage, "Storage");
+  assert.ok(dashboard.filesystems_one);
+  assert.ok(dashboard.filesystems_other);
+  assert.ok(dashboard.criticallyFull.includes("{{count}}"));
+  assert.ok(dashboard.aboveThreshold.includes("{{count}}"));
+  assert.equal(dashboard.network, "Network");
+  assert.ok(dashboard.active.includes("{{count}}"));
+  assert.ok(dashboard.interfacesDetected.includes("{{count}}"));
+  assert.equal(dashboard.processes, "Processes");
+  assert.ok(dashboard.topProcesses_one);
+  assert.ok(dashboard.topProcesses_other);
+  assert.ok(dashboard.processesDescription);
+});
+
+test("Kannada dashboard resources provide all dashboard translations", async () => {
+  const dashboard = await loadResource("kn/dashboard.json");
+
+  assert.equal(dashboard.operatingSystem, "ಆಪರೇಟಿಂಗ್ ಸಿಸ್ಟಮ್");
+  assert.equal(dashboard.versionUnavailable, "ಆವೃತ್ತಿ ಲಭ್ಯವಿಲ್ಲ");
+  assert.equal(dashboard.kernel, "ಕರ್ನಲ್");
+  assert.equal(dashboard.memory, "ಮೆಮೊರಿ");
+  assert.ok(!dashboard.availableOf.includes("{{available}}"));
+  assert.ok(dashboard.availableOf.includes("{{total}}"));
+  assert.equal(dashboard.uptime, "ಕಾರ್ಯನಿರ್ವಹಿಸಿದ ಅವಧಿ");
+  assert.ok(dashboard.logicalCpuCores_one);
+  assert.ok(dashboard.logicalCpuCores_other);
+  assert.equal(dashboard.storage, "ಸಂಗ್ರಹಣೆ");
+  assert.ok(dashboard.filesystems_one);
+  assert.ok(dashboard.filesystems_other);
+  assert.ok(dashboard.criticallyFull.includes("{{count}}"));
+  assert.ok(dashboard.aboveThreshold.includes("{{count}}"));
+  assert.equal(dashboard.network, "ನೆಟ್‌ವರ್ಕ್");
+  assert.ok(dashboard.active.includes("{{count}}"));
+  assert.ok(dashboard.interfacesDetected.includes("{{count}}"));
+  assert.equal(dashboard.processes, "ಪ್ರಕ್ರಿಯೆಗಳು");
+  assert.ok(dashboard.topProcesses_one);
+  assert.ok(dashboard.topProcesses_other);
+  assert.ok(dashboard.processesDescription);
+});

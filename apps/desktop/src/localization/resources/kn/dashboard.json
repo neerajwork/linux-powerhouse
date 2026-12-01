@@ -1,0 +1,22 @@
+{
+  "operatingSystem": "ಆಪರೇಟಿಂಗ್ ಸಿಸ್ಟಮ್",
+  "versionUnavailable": "ಆವೃತ್ತಿ ಲಭ್ಯವಿಲ್ಲ",
+  "kernel": "ಕರ್ನಲ್",
+  "memory": "ಮೆಮೊರಿ",
+  "availableOf": "ಒಟ್ಟು {{total}} ರಲ್ಲಿ ಲಭ್ಯ",
+  "uptime": "ಕಾರ್ಯನಿರ್ವಹಿಸಿದ ಅವಧಿ",
+  "logicalCpuCores_one": "{{count}} ಲಾಜಿಕಲ್ CPU ಕೋರ್",
+  "logicalCpuCores_other": "{{count}} ಲಾಜಿಕಲ್ CPU ಕೋರ್‌ಗಳು",
+  "storage": "ಸಂಗ್ರಹಣೆ",
+  "filesystems_one": "{{count}} ಫೈಲ್ ಸಿಸ್ಟಮ್",
+  "filesystems_other": "{{count}} ಫೈಲ್ ಸಿಸ್ಟಮ್‌ಗಳು",
+  "criticallyFull": "{{count}} ಗಂಭೀರವಾಗಿ ಭರ್ತಿಯಾಗಿದೆ",
+  "aboveThreshold": "{{count}} 75% ಕ್ಕಿಂತ ಹೆಚ್ಚು",
+  "network": "ನೆಟ್‌ವರ್ಕ್",
+  "active": "{{count}} ಸಕ್ರಿಯ",
+  "interfacesDetected": "{{count}} ಇಂಟರ್‌ಫೇಸ್‌ಗಳು ಪತ್ತೆಯಾಗಿವೆ",
+  "processes": "ಪ್ರಕ್ರಿಯೆಗಳು",
+  "topProcesses_one": "{{count}} ಪ್ರಮುಖ ಪ್ರಕ್ರಿಯೆ",
+  "topProcesses_other": "{{count}} ಪ್ರಮುಖ ಪ್ರಕ್ರಿಯೆಗಳು",
+  "processesDescription": "ರೆಸಿಡೆಂಟ್ ಮೆಮೊರಿ ಆಧಾರದಲ್ಲಿ ವಿಂಗಡಿಸಲಾಗಿದೆ · ಓದಲು ಮಾತ್ರವಾದ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್"
+}

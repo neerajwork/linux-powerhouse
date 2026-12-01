@@ -1,0 +1,22 @@
+{
+  "operatingSystem": "Operating System",
+  "versionUnavailable": "Version unavailable",
+  "kernel": "Kernel",
+  "memory": "Memory",
+  "availableOf": "available of {{total}}",
+  "uptime": "Uptime",
+  "logicalCpuCores_one": "{{count}} logical CPU core",
+  "logicalCpuCores_other": "{{count}} logical CPU cores",
+  "storage": "Storage",
+  "filesystems_one": "{{count}} filesystem",
+  "filesystems_other": "{{count}} filesystems",
+  "criticallyFull": "{{count}} critically full",
+  "aboveThreshold": "{{count}} above 75%",
+  "network": "Network",
+  "active": "{{count}} active",
+  "interfacesDetected": "{{count}} interfaces detected",
+  "processes": "Processes",
+  "topProcesses_one": "{{count}} top process",
+  "topProcesses_other": "{{count}} top processes",
+  "processesDescription": "Sorted by resident memory · read-only snapshot"
+}
