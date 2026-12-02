@@ -8,17 +8,21 @@ import enCommon from "../../src/localization/resources/en/common.json" with { ty
 import knCommon from "../../src/localization/resources/kn/common.json" with { type: "json" };
 import enDashboard from "../../src/localization/resources/en/dashboard.json" with { type: "json" };
 import knDashboard from "../../src/localization/resources/kn/dashboard.json" with { type: "json" };
+import enSystemHealth from "../../src/localization/resources/en/systemHealth.json" with { type: "json" };
+import knSystemHealth from "../../src/localization/resources/kn/systemHealth.json" with { type: "json" };
 
 const resources = {
   en: {
     app: enApp,
     common: enCommon,
     dashboard: enDashboard,
+    systemHealth: enSystemHealth,
   },
   kn: {
     app: knApp,
     common: knCommon,
     dashboard: knDashboard,
+    systemHealth: knSystemHealth,
   },
 };
 
@@ -30,7 +34,7 @@ async function createI18n(lng = "en", customResources = resources) {
     lng,
     fallbackLng: "en",
     supportedLngs: ["en", "kn"],
-    ns: ["app", "common", "dashboard"],
+    ns: ["app", "common", "dashboard", "systemHealth"],
     defaultNS: "app",
   });
 
@@ -167,4 +171,84 @@ test("i18next falls back to English for missing Kannada dashboard translations",
   const instance = await createI18n("kn", fallbackResources);
 
   assert.equal(instance.t("kernel", { ns: "dashboard" }), "Kernel");
+});
+
+
+test("i18next resolves English System Health translations and interpolation", async () => {
+  const instance = await createI18n();
+
+  assert.equal(instance.t("title", { ns: "systemHealth" }), "System Health");
+  assert.equal(instance.t("status.healthy", { ns: "systemHealth" }), "Healthy");
+  assert.equal(
+    instance.t("summary.signalsRequiringAttention", {
+      ns: "systemHealth",
+      count: 3,
+    }),
+    "3 signal(s) requiring attention",
+  );
+  assert.equal(
+    instance.t("feedback.loadError", {
+      ns: "systemHealth",
+      error: "Permission denied",
+    }),
+    "Unable to load system health: Permission denied",
+  );
+});
+
+test("i18next resolves Kannada System Health translations and interpolation", async () => {
+  const instance = await createI18n("kn");
+
+  assert.equal(instance.t("title", { ns: "systemHealth" }), "ಸಿಸ್ಟಮ್ ಆರೋಗ್ಯ");
+  assert.equal(
+    instance.t("status.healthy", { ns: "systemHealth" }),
+    "ಆರೋಗ್ಯಕರ",
+  );
+  assert.ok(
+    instance.t("summary.signalsRequiringAttention", {
+      ns: "systemHealth",
+      count: 3,
+    }).includes("3"),
+  );
+  assert.ok(
+    instance.t("feedback.loadError", {
+      ns: "systemHealth",
+      error: "Permission denied",
+    }).includes("Permission denied"),
+  );
+});
+
+test("i18next switches System Health translations between English and Kannada", async () => {
+  const instance = await createI18n();
+
+  assert.equal(instance.t("subsystems.storage", { ns: "systemHealth" }), "Storage");
+
+  await instance.changeLanguage("kn");
+
+  assert.equal(
+    instance.t("subsystems.storage", { ns: "systemHealth" }),
+    "ಸಂಗ್ರಹಣೆ",
+  );
+
+  await instance.changeLanguage("en");
+
+  assert.equal(instance.t("subsystems.storage", { ns: "systemHealth" }), "Storage");
+});
+
+test("i18next falls back to English for missing Kannada System Health translations", async () => {
+  const fallbackResources = {
+    ...resources,
+    kn: {
+      ...resources.kn,
+      systemHealth: {
+        title: "ಸಿಸ್ಟಮ್ ಆರೋಗ್ಯ",
+      },
+    },
+  };
+
+  const instance = await createI18n("kn", fallbackResources);
+
+  assert.equal(
+    instance.t("status.healthy", { ns: "systemHealth" }),
+    "Healthy",
+  );
 });
