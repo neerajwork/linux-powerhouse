@@ -140,3 +140,63 @@ test("Kannada dashboard resources provide all dashboard translations", async () 
   assert.ok(dashboard.topProcesses_other);
   assert.ok(dashboard.processesDescription);
 });
+
+function collectResourceEntries(value, prefix = "") {
+  return Object.entries(value).flatMap(([key, child]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+
+    if (typeof child === "string") {
+      const placeholders = [...child.matchAll(/\{\{([^}]+)\}\}/g)]
+        .map((match) => match[1])
+        .sort();
+
+      return [[path, placeholders]];
+    }
+
+    return collectResourceEntries(child, path);
+  });
+}
+
+test("English and Kannada System Health resources have matching keys and placeholders", async () => {
+  const english = await loadResource("en/systemHealth.json");
+  const kannada = await loadResource("kn/systemHealth.json");
+
+  assert.deepEqual(
+    collectResourceEntries(kannada).map(([key]) => key),
+    collectResourceEntries(english).map(([key]) => key),
+  );
+
+  assert.deepEqual(
+    collectResourceEntries(kannada),
+    collectResourceEntries(english),
+  );
+});
+
+test("English System Health resources provide the core overview translations", async () => {
+  const systemHealth = await loadResource("en/systemHealth.json");
+
+  assert.equal(systemHealth.title, "System Health");
+  assert.equal(systemHealth.status.healthy, "Healthy");
+  assert.equal(systemHealth.status.attention, "Attention");
+  assert.equal(systemHealth.status.degraded, "Degraded");
+  assert.equal(systemHealth.subsystems.storage, "Storage");
+  assert.equal(systemHealth.subsystems.processes, "Processes");
+  assert.equal(systemHealth.subsystems.network, "Network");
+  assert.equal(systemHealth.subsystems.services, "Services");
+  assert.ok(systemHealth.summary.signalsRequiringAttention.includes("{{count}}"));
+  assert.ok(systemHealth.feedback.loadError.includes("{{error}}"));
+});
+
+test("Kannada System Health resources provide the core overview translations", async () => {
+  const systemHealth = await loadResource("kn/systemHealth.json");
+
+  assert.equal(systemHealth.title, "ಸಿಸ್ಟಮ್ ಆರೋಗ್ಯ");
+  assert.equal(systemHealth.status.healthy, "ಆರೋಗ್ಯಕರ");
+  assert.equal(systemHealth.status.attention, "ಗಮನ ಅಗತ್ಯ");
+  assert.equal(systemHealth.subsystems.storage, "ಸಂಗ್ರಹಣೆ");
+  assert.equal(systemHealth.subsystems.processes, "ಪ್ರಕ್ರಿಯೆಗಳು");
+  assert.equal(systemHealth.subsystems.network, "ನೆಟ್‌ವರ್ಕ್");
+  assert.equal(systemHealth.subsystems.services, "ಸೇವೆಗಳು");
+  assert.ok(systemHealth.summary.signalsRequiringAttention.includes("{{count}}"));
+  assert.ok(systemHealth.feedback.loadError.includes("{{error}}"));
+});

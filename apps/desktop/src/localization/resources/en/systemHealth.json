@@ -1,0 +1,42 @@
+{
+  "eyebrow": "SYSTEM INTELLIGENCE",
+  "title": "System Health",
+  "description": "A read-only snapshot across storage, processes, network, and services.",
+  "actions": {
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "shareInsights": "Share insights",
+    "exportInsights": "Export insights",
+    "exportHistory": "Export history",
+    "clearHistory": "Clear history",
+    "previewAction": "Preview action",
+    "cancel": "Cancel"
+  },
+  "status": {
+    "healthy": "Healthy",
+    "attention": "Attention",
+    "degraded": "Degraded"
+  },
+  "summary": {
+    "noAnomalies": "No anomaly signals detected",
+    "signalsRequiringAttention": "{{count}} signal(s) requiring attention",
+    "insightSummary": "HEALTH INSIGHT SUMMARY",
+    "suggestedNextAction": "SUGGESTED NEXT ACTION",
+    "noImmediateAction": "No immediate action needed",
+    "continueMonitoring": "Continue normal monitoring; the current snapshot has no anomaly signals."
+  },
+  "subsystems": {
+    "storage": "Storage",
+    "processes": "Processes",
+    "network": "Network",
+    "services": "Services"
+  },
+  "signals": {
+    "none": "No signals detected",
+    "detected": "Signal(s) detected"
+  },
+  "feedback": {
+    "loading": "Reading system health…",
+    "loadError": "Unable to load system health: {{error}}"
+  }
+}
