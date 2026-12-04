@@ -10,6 +10,8 @@ import enDashboard from "../../src/localization/resources/en/dashboard.json" wit
 import knDashboard from "../../src/localization/resources/kn/dashboard.json" with { type: "json" };
 import enSystemHealth from "../../src/localization/resources/en/systemHealth.json" with { type: "json" };
 import knSystemHealth from "../../src/localization/resources/kn/systemHealth.json" with { type: "json" };
+import enActions from "../../src/localization/resources/en/actions.json" with { type: "json" };
+import knActions from "../../src/localization/resources/kn/actions.json" with { type: "json" };
 
 const resources = {
   en: {
@@ -17,12 +19,14 @@ const resources = {
     common: enCommon,
     dashboard: enDashboard,
     systemHealth: enSystemHealth,
+    actions: enActions,
   },
   kn: {
     app: knApp,
     common: knCommon,
     dashboard: knDashboard,
     systemHealth: knSystemHealth,
+    actions: knActions,
   },
 };
 
@@ -34,7 +38,7 @@ async function createI18n(lng = "en", customResources = resources) {
     lng,
     fallbackLng: "en",
     supportedLngs: ["en", "kn"],
-    ns: ["app", "common", "dashboard", "systemHealth"],
+    ns: ["app", "common", "dashboard", "systemHealth", "actions"],
     defaultNS: "app",
   });
 
@@ -251,4 +255,181 @@ test("i18next falls back to English for missing Kannada System Health translatio
     instance.t("status.healthy", { ns: "systemHealth" }),
     "Healthy",
   );
+});
+
+
+test("i18next resolves English Health Action Workspace translations and interpolation", async () => {
+  const instance = await createI18n();
+
+  assert.equal(
+    instance.t("workspace.title", { ns: "actions" }),
+    "Understand first. Act safely.",
+  );
+  assert.equal(
+    instance.t("subsystems.storage", { ns: "actions" }),
+    "Storage",
+  );
+  assert.equal(
+    instance.t("healthStatus.healthy", { ns: "actions" }),
+    "Healthy",
+  );
+
+  const review = instance.t("preview.needsReview", {
+    ns: "actions",
+    subsystem: "Storage",
+  });
+
+  assert.equal(review, "Storage needs review");
+
+  const error = instance.t("errors.workflow", {
+    ns: "actions",
+    error: "Permission denied",
+  });
+
+  assert.ok(error.includes("Permission denied"));
+  assert.ok(!error.includes("{{error}}"));
+});
+
+test("i18next resolves Kannada Health Action Workspace translations and interpolation", async () => {
+  const instance = await createI18n("kn");
+
+  assert.equal(
+    instance.t("subsystems.storage", { ns: "actions" }),
+    "ಸಂಗ್ರಹಣೆ",
+  );
+  assert.equal(
+    instance.t("healthStatus.healthy", { ns: "actions" }),
+    "ಆರೋಗ್ಯಕರ",
+  );
+
+  const review = instance.t("preview.needsReview", {
+    ns: "actions",
+    subsystem: "ಸಂಗ್ರಹಣೆ",
+  });
+
+  assert.ok(review.includes("ಸಂಗ್ರಹಣೆ"));
+  assert.ok(!review.includes("{{subsystem}}"));
+
+  const error = instance.t("errors.workflow", {
+    ns: "actions",
+    error: "Permission denied",
+  });
+
+  assert.ok(error.includes("Permission denied"));
+  assert.ok(!error.includes("{{error}}"));
+});
+
+test("i18next switches Health Action Workspace translations between English and Kannada", async () => {
+  const instance = await createI18n();
+
+  assert.equal(
+    instance.t("healthStatus.healthy", { ns: "actions" }),
+    "Healthy",
+  );
+
+  await instance.changeLanguage("kn");
+
+  assert.equal(
+    instance.t("healthStatus.healthy", { ns: "actions" }),
+    "ಆರೋಗ್ಯಕರ",
+  );
+
+  await instance.changeLanguage("en");
+
+  assert.equal(
+    instance.t("healthStatus.healthy", { ns: "actions" }),
+    "Healthy",
+  );
+});
+
+test("i18next falls back to English for missing Kannada Health Action Workspace translations", async () => {
+  const fallbackResources = {
+    ...resources,
+    kn: {
+      ...resources.kn,
+      actions: {
+        workspace: {
+          title: "ಆರೋಗ್ಯ ಕಾರ್ಯಕ್ಷೇತ್ರ",
+        },
+      },
+    },
+  };
+
+  const instance = await createI18n("kn", fallbackResources);
+
+  assert.equal(
+    instance.t("healthStatus.healthy", { ns: "actions" }),
+    "Healthy",
+  );
+});
+
+
+test("i18next resolves English Health Action labels and statuses", async () => {
+  const instance = await createI18n();
+
+  assert.equal(
+    instance.t("actionLabels.refresh_health", { ns: "actions" }),
+    "Refresh health snapshot",
+  );
+  assert.equal(
+    instance.t("actionLabels.storage_diagnostic", { ns: "actions" }),
+    "Run storage diagnostic",
+  );
+  assert.equal(
+    instance.t("actionLabels.process_diagnostic", { ns: "actions" }),
+    "Run process diagnostic",
+  );
+  assert.equal(
+    instance.t("actionLabels.network_diagnostic", { ns: "actions" }),
+    "Run network diagnostic",
+  );
+  assert.equal(
+    instance.t("actionLabels.service_diagnostic", { ns: "actions" }),
+    "Run service diagnostic",
+  );
+  assert.equal(instance.t("privileges.none", { ns: "actions" }), "None");
+
+  assert.equal(instance.t("statuses.action.completed", { ns: "actions" }), "Completed");
+  assert.equal(instance.t("statuses.action.success", { ns: "actions" }), "Successful");
+  assert.equal(instance.t("statuses.action.failed", { ns: "actions" }), "Failed");
+
+  assert.equal(instance.t("statuses.verification.verified", { ns: "actions" }), "Verified");
+  assert.equal(instance.t("statuses.verification.failed", { ns: "actions" }), "Failed");
+  assert.equal(instance.t("statuses.verification.pending", { ns: "actions" }), "Pending");
+  assert.equal(instance.t("statuses.verification.legacy", { ns: "actions" }), "Legacy");
+});
+
+test("i18next resolves Kannada Health Action labels and statuses", async () => {
+  const instance = await createI18n("kn");
+
+  assert.equal(
+    instance.t("actionLabels.refresh_health", { ns: "actions" }),
+    "ಆರೋಗ್ಯ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಿ",
+  );
+  assert.equal(
+    instance.t("actionLabels.storage_diagnostic", { ns: "actions" }),
+    "ಸಂಗ್ರಹಣೆ ತಪಾಸಣೆ ನಡೆಸಿ",
+  );
+  assert.equal(
+    instance.t("actionLabels.process_diagnostic", { ns: "actions" }),
+    "ಪ್ರಕ್ರಿಯೆ ತಪಾಸಣೆ ನಡೆಸಿ",
+  );
+  assert.equal(
+    instance.t("actionLabels.network_diagnostic", { ns: "actions" }),
+    "ನೆಟ್‌ವರ್ಕ್ ತಪಾಸಣೆ ನಡೆಸಿ",
+  );
+  assert.equal(
+    instance.t("actionLabels.service_diagnostic", { ns: "actions" }),
+    "ಸೇವೆಗಳ ತಪಾಸಣೆ ನಡೆಸಿ",
+  );
+  assert.equal(instance.t("privileges.none", { ns: "actions" }), "ಯಾವುದೂ ಇಲ್ಲ");
+
+  assert.equal(instance.t("statuses.action.completed", { ns: "actions" }), "ಪೂರ್ಣಗೊಂಡಿದೆ");
+  assert.equal(instance.t("statuses.action.success", { ns: "actions" }), "ಯಶಸ್ವಿಯಾಗಿದೆ");
+  assert.equal(instance.t("statuses.action.failed", { ns: "actions" }), "ವಿಫಲವಾಗಿದೆ");
+
+  assert.equal(instance.t("statuses.verification.verified", { ns: "actions" }), "ಪರಿಶೀಲಿಸಲಾಗಿದೆ");
+  assert.equal(instance.t("statuses.verification.failed", { ns: "actions" }), "ವಿಫಲವಾಗಿದೆ");
+  assert.equal(instance.t("statuses.verification.pending", { ns: "actions" }), "ಬಾಕಿ ಇದೆ");
+  assert.equal(instance.t("statuses.verification.legacy", { ns: "actions" }), "ಹಳೆಯ ದಾಖಲೆ");
 });

@@ -1,0 +1,100 @@
+{
+  "workspace": {
+    "eyebrow": "HEALTH ACTION WORKSPACE",
+    "title": "Understand first. Act safely.",
+    "description": "A focused path from a current health signal to a narrowly scoped, read-only diagnostic.",
+    "refresh": "Refresh health",
+    "refreshing": "Refreshing…",
+    "currentState": "CURRENT STATE",
+    "currentSignals": "current signal(s)",
+    "dominantSubsystem": "dominant subsystem",
+    "none": "None",
+    "activeSignals": "active signal(s)",
+    "nothingAutomatic": "Nothing runs automatically."
+  },
+  "subsystems": {
+    "storage": "Storage",
+    "processes": "Processes",
+    "network": "Network",
+    "services": "Services",
+    "descriptions": {
+      "storage": "Review capacity and storage-health signals without changing files or mount configuration.",
+      "processes": "Inspect current process-health signals without terminating or modifying workloads.",
+      "network": "Inspect network-health signals without changing interfaces, routes, or configuration.",
+      "services": "Inspect service-health signals without restarting or changing background services."
+    }
+  },
+  "safeState": {
+    "label": "NO ACTION REQUIRED",
+    "title": "The current health snapshot is clean.",
+    "description": "Continue normal monitoring. A diagnostic is not recommended when there are no active signals."
+  },
+  "steps": {
+    "understand": "UNDERSTAND",
+    "preview": "PREVIEW",
+    "confirm": "CONFIRM",
+    "verify": "VERIFY",
+    "nextStep": "NEXT STEP"
+  },
+  "preview": {
+    "needsReview": "{{subsystem}} needs review",
+    "readOnly": "This workspace only proposes read-only diagnostics.",
+    "changesState": "Changes system state",
+    "reversible": "Reversible",
+    "privilege": "Privilege",
+    "yes": "Yes",
+    "no": "No",
+    "description": "This action inspects or refreshes health data only. It does not terminate processes, restart services, change networking, or modify storage."
+  },
+  "confirmation": {
+    "title": "Ready to run the diagnostic?",
+    "description": "Linux Powerhouse will execute only the selected allowlisted action. The result will be verified and recorded in Action Audit.",
+    "acknowledgement": "I understand this is a read-only diagnostic.",
+    "run": "Confirm & run {{action}}",
+    "running": "Running…"
+  },
+  "verification": {
+    "actionStatus": "Action {{status}}",
+    "verification": "Verification",
+    "details": "Details",
+    "pending": "Pending",
+    "noDetails": "No additional verification details.",
+    "auditRecorded": "The execution was recorded locally in Action Audit."
+  },
+  "remediation": {
+    "recommended": "Recommended follow-up: {{action}}",
+    "confirmationRequired": "Explicit confirmation is required before this follow-up can run.",
+    "confirmationNotRequired": "No confirmation is required."
+  },
+  "errors": {
+    "workflow": "Unable to complete the health action workflow: {{error}}"
+  },
+  "healthStatus": {
+    "healthy": "Healthy",
+    "attention": "Attention",
+    "degraded": "Degraded"
+  },
+  "actionLabels": {
+    "refresh_health": "Refresh health snapshot",
+    "storage_diagnostic": "Run storage diagnostic",
+    "process_diagnostic": "Run process diagnostic",
+    "network_diagnostic": "Run network diagnostic",
+    "service_diagnostic": "Run service diagnostic"
+  },
+  "privileges": {
+    "none": "None"
+  },
+  "statuses": {
+    "action": {
+      "completed": "Completed",
+      "success": "Successful",
+      "failed": "Failed"
+    },
+    "verification": {
+      "verified": "Verified",
+      "failed": "Failed",
+      "pending": "Pending",
+      "legacy": "Legacy"
+    }
+  }
+}

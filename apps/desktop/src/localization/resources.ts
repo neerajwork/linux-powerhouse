@@ -5,7 +5,9 @@ import knCommon from "./resources/kn/common.json";
 import enDashboard from "./resources/en/dashboard.json";
 import knDashboard from "./resources/kn/dashboard.json";
 import enSystemHealth from "./resources/en/systemHealth.json";
+import enActions from "./resources/en/actions.json";
 import knSystemHealth from "./resources/kn/systemHealth.json";
+import knActions from "./resources/kn/actions.json";
 
 export const localizationResources = {
   en: {
@@ -13,12 +15,14 @@ export const localizationResources = {
     common: enCommon,
     dashboard: enDashboard,
     systemHealth: enSystemHealth,
+    actions: enActions,
   },
   kn: {
     app: knApp,
     common: knCommon,
     dashboard: knDashboard,
     systemHealth: knSystemHealth,
+    actions: knActions,
   },
 };
 
@@ -27,6 +31,7 @@ export const localizationNamespaces = [
   "common",
   "dashboard",
   "systemHealth",
+  "actions",
 ] as const;
 
 export const defaultLocalizationNamespace = "app";

@@ -200,3 +200,184 @@ test("Kannada System Health resources provide the core overview translations", a
   assert.ok(systemHealth.summary.signalsRequiringAttention.includes("{{count}}"));
   assert.ok(systemHealth.feedback.loadError.includes("{{error}}"));
 });
+
+
+test("English and Kannada actions resources have matching keys and placeholders", async () => {
+  const english = await loadResource("en/actions.json");
+  const kannada = await loadResource("kn/actions.json");
+
+  const englishEntries = collectResourceEntries(english)
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  const kannadaEntries = collectResourceEntries(kannada)
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  assert.deepEqual(
+    kannadaEntries,
+    englishEntries,
+  );
+});
+
+test("English and Kannada actions resources provide all workspace translations", async () => {
+  const requiredPaths = [
+    "workspace.eyebrow",
+    "workspace.title",
+    "workspace.description",
+    "workspace.nothingAutomatic",
+    "workspace.refresh",
+    "workspace.refreshing",
+    "workspace.currentState",
+    "workspace.currentSignals",
+    "workspace.dominantSubsystem",
+    "workspace.none",
+    "workspace.activeSignals",
+    "subsystems.storage",
+    "subsystems.processes",
+    "subsystems.network",
+    "subsystems.services",
+    "subsystems.descriptions.storage",
+    "subsystems.descriptions.processes",
+    "subsystems.descriptions.network",
+    "subsystems.descriptions.services",
+    "safeState.label",
+    "safeState.title",
+    "safeState.description",
+    "steps.understand",
+    "steps.preview",
+    "steps.confirm",
+    "steps.verify",
+    "steps.nextStep",
+    "preview.needsReview",
+    "preview.readOnly",
+    "preview.changesState",
+    "preview.reversible",
+    "preview.privilege",
+    "preview.yes",
+    "preview.no",
+    "preview.description",
+    "confirmation.title",
+    "confirmation.description",
+    "confirmation.acknowledgement",
+    "confirmation.run",
+    "confirmation.running",
+    "verification.actionStatus",
+    "verification.verification",
+    "verification.details",
+    "verification.pending",
+    "verification.noDetails",
+    "verification.auditRecorded",
+    "remediation.recommended",
+    "remediation.confirmationRequired",
+    "remediation.confirmationNotRequired",
+    "errors.workflow",
+    "healthStatus.healthy",
+    "healthStatus.attention",
+    "healthStatus.degraded",
+    "actionLabels.refresh_health",
+    "actionLabels.storage_diagnostic",
+    "actionLabels.process_diagnostic",
+    "actionLabels.network_diagnostic",
+    "actionLabels.service_diagnostic",
+    "privileges.none",
+    "statuses.action.completed",
+    "statuses.action.success",
+    "statuses.action.failed",
+    "statuses.verification.verified",
+    "statuses.verification.failed",
+    "statuses.verification.pending",
+    "statuses.verification.legacy",
+  ];
+
+  for (const language of ["en", "kn"]) {
+    const actions = await loadResource(`${language}/actions.json`);
+
+    for (const path of requiredPaths) {
+      const value = path.split(".").reduce(
+        (current, key) => current?.[key],
+        actions,
+      );
+
+      assert.equal(
+        typeof value,
+        "string",
+        `${language}/actions.json is missing ${path}`,
+      );
+
+      assert.ok(
+        value.trim().length > 0,
+        `${language}/actions.json has an empty translation at ${path}`,
+      );
+    }
+  }
+});
+
+test("English and Kannada actions resources preserve required interpolation placeholders", async () => {
+  const english = await loadResource("en/actions.json");
+  const kannada = await loadResource("kn/actions.json");
+
+  assert.ok(english.errors.workflow.includes("{{error}}"));
+  assert.ok(kannada.errors.workflow.includes("{{error}}"));
+
+  assert.ok(english.preview.needsReview.includes("{{subsystem}}"));
+  assert.ok(kannada.preview.needsReview.includes("{{subsystem}}"));
+
+  assert.ok(english.confirmation.run.includes("{{action}}"));
+  assert.ok(kannada.confirmation.run.includes("{{action}}"));
+
+  assert.ok(english.verification.actionStatus.includes("{{status}}"));
+  assert.ok(kannada.verification.actionStatus.includes("{{status}}"));
+
+  assert.ok(english.remediation.recommended.includes("{{action}}"));
+  assert.ok(kannada.remediation.recommended.includes("{{action}}"));
+});
+
+
+test("English and Kannada action labels, privileges, and statuses are complete", async () => {
+  const english = await loadResource("en/actions.json");
+  const kannada = await loadResource("kn/actions.json");
+
+  assert.deepEqual(english.actionLabels, {
+    refresh_health: "Refresh health snapshot",
+    storage_diagnostic: "Run storage diagnostic",
+    process_diagnostic: "Run process diagnostic",
+    network_diagnostic: "Run network diagnostic",
+    service_diagnostic: "Run service diagnostic",
+  });
+
+  assert.deepEqual(kannada.actionLabels, {
+    refresh_health: "ಆರೋಗ್ಯ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಿ",
+    storage_diagnostic: "ಸಂಗ್ರಹಣೆ ತಪಾಸಣೆ ನಡೆಸಿ",
+    process_diagnostic: "ಪ್ರಕ್ರಿಯೆ ತಪಾಸಣೆ ನಡೆಸಿ",
+    network_diagnostic: "ನೆಟ್‌ವರ್ಕ್ ತಪಾಸಣೆ ನಡೆಸಿ",
+    service_diagnostic: "ಸೇವೆಗಳ ತಪಾಸಣೆ ನಡೆಸಿ",
+  });
+
+  assert.equal(english.privileges.none, "None");
+  assert.equal(kannada.privileges.none, "ಯಾವುದೂ ಇಲ್ಲ");
+
+  assert.deepEqual(english.statuses.action, {
+    completed: "Completed",
+    success: "Successful",
+    failed: "Failed",
+  });
+
+  assert.deepEqual(kannada.statuses.action, {
+    completed: "ಪೂರ್ಣಗೊಂಡಿದೆ",
+    success: "ಯಶಸ್ವಿಯಾಗಿದೆ",
+    failed: "ವಿಫಲವಾಗಿದೆ",
+  });
+
+  assert.deepEqual(english.statuses.verification, {
+    verified: "Verified",
+    failed: "Failed",
+    pending: "Pending",
+    legacy: "Legacy",
+  });
+
+  assert.deepEqual(kannada.statuses.verification, {
+    verified: "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    failed: "ವಿಫಲವಾಗಿದೆ",
+    pending: "ಬಾಕಿ ಇದೆ",
+    legacy: "ಹಳೆಯ ದಾಖಲೆ",
+  });
+});

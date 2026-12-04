@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { useTranslation } from "react-i18next";
 import { actionForSubsystem, type SafeActionDefinition } from "../safeActions";
 
 type HealthLevel = "Healthy" | "Attention" | "Degraded";
@@ -35,17 +36,20 @@ const subsystems: Array<[Subsystem, keyof Omit<Snapshot, "health" | "total_anoma
   ["Services", "service_anomalies"],
 ];
 
-const descriptions: Record<Subsystem, string> = {
-  Storage: "Review capacity and storage-health signals without changing files or mount configuration.",
-  Processes: "Inspect current process-health signals without terminating or modifying workloads.",
-  Network: "Inspect network-health signals without changing interfaces, routes, or configuration.",
-  Services: "Inspect service-health signals without restarting or changing background services.",
-};
 
 const label = (value: string) =>
   value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 export function HealthActionWorkspace() {
+  const { t } = useTranslation("actions");
+
+  const actionStatusLabel = (status: string) =>
+    t(`statuses.action.${status}`, { defaultValue: status });
+
+  const verificationStatusLabel = (status: string) =>
+    status
+      ? t(`statuses.verification.${status}`, { defaultValue: status })
+      : t("verification.pending");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [selected, setSelected] = useState<Subsystem>("Storage");
   const [confirmed, setConfirmed] = useState(false);
@@ -123,44 +127,44 @@ export function HealthActionWorkspace() {
     <section className="health-workspace">
       <div className="health-workspace__intro">
         <div>
-          <span className="label">HEALTH ACTION WORKSPACE</span>
-          <h2>Understand first. Act safely.</h2>
+          <span className="label">{t("workspace.eyebrow")}</span>
+          <h2>{t("workspace.title")}</h2>
           <p>
-            A focused path from a current health signal to a narrowly scoped, read-only diagnostic.
-            Nothing runs automatically.
+            {t("workspace.description")}{" "}
+            {t("workspace.nothingAutomatic")}
           </p>
         </div>
         <button className="secondary" onClick={() => void refresh()} disabled={loading || running}>
-          {loading ? "Refreshing…" : "Refresh health"}
+          {loading ? t("workspace.refreshing") : t("workspace.refresh")}
         </button>
       </div>
 
-      {error && <div className="error">Unable to complete the health action workflow: {error}</div>}
+      {error && <div className="error">{t("errors.workflow", { error })}</div>}
 
       {snapshot && (
         <>
           <div className="health-workspace__status">
             <div>
-              <span className="label">CURRENT STATE</span>
+              <span className="label">{t("workspace.currentState")}</span>
               <strong className={`system-health__status system-health__status--${snapshot.health.toLowerCase()}`}>
-                {snapshot.health}
+                {t(`healthStatus.${snapshot.health.toLowerCase()}`)}
               </strong>
             </div>
             <div>
               <strong>{snapshot.total_anomalies}</strong>
-              <span>current signal(s)</span>
+              <span>{t("workspace.currentSignals")}</span>
             </div>
             <div>
-              <strong>{dominant ?? "None"}</strong>
-              <span>dominant subsystem</span>
+              <strong>{dominant ? t(`subsystems.${dominant.toLowerCase()}`) : t("workspace.none")}</strong>
+              <span>{t("workspace.dominantSubsystem")}</span>
             </div>
           </div>
 
           {noActionNeeded ? (
             <div className="health-workspace__safe card">
-              <span className="label">NO ACTION REQUIRED</span>
-              <strong>The current health snapshot is clean.</strong>
-              <span>Continue normal monitoring. A diagnostic is not recommended when there are no active signals.</span>
+              <span className="label">{t("safeState.label")}</span>
+              <strong>{t("safeState.title")}</strong>
+              <span>{t("safeState.description")}</span>
             </div>
           ) : (
             <>
@@ -171,45 +175,45 @@ export function HealthActionWorkspace() {
                     className={`health-workspace__signal ${selected === name ? "active" : ""}`}
                     onClick={() => { setSelected(name); setConfirmed(false); setResult(null); setRemediation([]); }}
                   >
-                    <span>{name}</span>
+                    <span>{t(`subsystems.${name.toLowerCase()}`)}</span>
                     <strong>{snapshot[key]}</strong>
-                    <small>active signal(s)</small>
+                    <small>{t("workspace.activeSignals")}</small>
                   </button>
                 ))}
               </div>
 
               <div className="health-workspace__flow">
                 <article className="health-workspace__panel">
-                  <span className="label">1 · UNDERSTAND</span>
-                  <h3>{selected} needs review</h3>
-                  <p>{descriptions[selected]}</p>
-                  <span className="muted">This workspace only proposes read-only diagnostics.</span>
+                  <span className="label">1 · {t("steps.understand")}</span>
+                  <h3>{t("preview.needsReview", { subsystem: t(`subsystems.${selected.toLowerCase()}`) })}</h3>
+                  <p>{t(`subsystems.descriptions.${selected.toLowerCase()}`)}</p>
+                  <span className="muted">{t("preview.readOnly")}</span>
                 </article>
 
                 <article className="health-workspace__panel">
-                  <span className="label">2 · PREVIEW</span>
-                  <h3>{action.label}</h3>
+                  <span className="label">2 · {t("steps.preview")}</span>
+                  <h3>{t(`actionLabels.${action.id}`)}</h3>
                   <div className="health-workspace__facts">
-                    <span>Changes system state <strong>{action.changesSystemState ? "Yes" : "No"}</strong></span>
-                    <span>Reversible <strong>{action.reversible ? "Yes" : "No"}</strong></span>
-                    <span>Privilege <strong>{action.privilege}</strong></span>
+                    <span>{t("preview.changesState")} <strong>{action.changesSystemState ? t("preview.yes") : t("preview.no")}</strong></span>
+                    <span>{t("preview.reversible")} <strong>{action.reversible ? t("preview.yes") : t("preview.no")}</strong></span>
+                    <span>{t("preview.privilege")} <strong>{t(`privileges.${action.privilege.toLowerCase()}`)}</strong></span>
                   </div>
-                  <p>This action inspects or refreshes health data only. It does not terminate processes, restart services, change networking, or modify storage.</p>
+                  <p>{t("preview.description")}</p>
                 </article>
               </div>
 
               <article className="health-workspace__confirm">
                 <div>
-                  <span className="label">3 · CONFIRM</span>
-                  <h3>Ready to run the diagnostic?</h3>
-                  <p>Linux Powerhouse will execute only the selected allowlisted action. The result will be verified and recorded in Action Audit.</p>
+                  <span className="label">3 · {t("steps.confirm")}</span>
+                  <h3>{t("confirmation.title")}</h3>
+                  <p>{t("confirmation.description")}</p>
                 </div>
                 <label className="health-workspace__checkbox">
                   <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} disabled={running} />
-                  <span>I understand this is a read-only diagnostic.</span>
+                  <span>{t("confirmation.acknowledgement")}</span>
                 </label>
                 <button className="primary" onClick={() => void runAction()} disabled={!confirmed || running}>
-                  {running ? "Running…" : `Confirm & run ${label(action.id)}`}
+                  {running ? t("confirmation.running") : t("confirmation.run", { action: t(`actionLabels.${action.id}`) })}
                 </button>
               </article>
             </>
@@ -218,23 +222,29 @@ export function HealthActionWorkspace() {
           {result && (
             <>
               <article className="health-workspace__result">
-                <span className="label">4 · VERIFY</span>
-                <h3>Action {result.status}</h3>
+                <span className="label">4 · {t("steps.verify")}</span>
+                <h3>{t("verification.actionStatus", { status: actionStatusLabel(result.status) })}</h3>
                 <p>{result.message}</p>
                 <div className="health-workspace__facts">
-                  <span>Verification <strong>{result.verification_status || "pending"}</strong></span>
-                  <span>Details <strong>{result.verification_message || "No additional verification details."}</strong></span>
+                  <span>{t("verification.verification")} <strong>{verificationStatusLabel(result.verification_status)}</strong></span>
+                  <span>{t("verification.details")} <strong>{result.verification_message || t("verification.noDetails")}</strong></span>
                 </div>
-                <span className="muted">The execution was recorded locally in Action Audit.</span>
+                <span className="muted">{t("verification.auditRecorded")}</span>
               </article>
 
               {remediation.map((suggestion) => (
                 <article className="health-workspace__result health-workspace__remediation" key={`${suggestion.action}-${suggestion.suggested_action}`}>
-                  <span className="label">5 · NEXT STEP</span>
-                  <h3>Recommended follow-up: {label(suggestion.suggested_action)}</h3>
+                  <span className="label">5 · {t("steps.nextStep")}</span>
+                  <h3>
+  {t("remediation.recommended", {
+    action: t(`actionLabels.${suggestion.suggested_action}`, {
+      defaultValue: label(suggestion.suggested_action),
+    }),
+  })}
+</h3>
                   <p>{suggestion.reason}</p>
                   <span className="muted">
-                    {suggestion.requires_confirmation ? "Explicit confirmation is required before this follow-up can run." : "No confirmation is required."}
+                    {suggestion.requires_confirmation ? t("remediation.confirmationRequired") : t("remediation.confirmationNotRequired")}
                   </span>
                 </article>
               ))}
