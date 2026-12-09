@@ -1,0 +1,31 @@
+{
+  "header": {
+    "eyebrow": "ALERT CONTROLS",
+    "title": "Routine warning controls",
+    "description": "Control routine warnings without hiding critical events. Critical events are always reported."
+  },
+  "categories": {
+    "Cpu": "CPU",
+    "Memory": "Memory",
+    "Swap": "Swap",
+    "Storage": "Storage",
+    "Network": "Network"
+  },
+  "preferences": {
+    "active": "Active",
+    "dismissed": "Dismissed",
+    "snoozedUntil": "Snoozed until {{date}}"
+  },
+  "decisions": {
+    "notificationEnabled": "Current signal: notification enabled",
+    "suppressed": "Current signal: suppressed"
+  },
+  "actions": {
+    "snooze": "Snooze for {{days}} days",
+    "disable": "Disable routine warnings",
+    "restore": "Restore"
+  },
+  "safety": {
+    "criticalAlwaysReported": "Critical events are always reported and are never affected by these controls. Routine warning preferences are stored locally on this computer."
+  }
+}

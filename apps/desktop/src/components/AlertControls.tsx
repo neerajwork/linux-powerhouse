@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ALERT_CATEGORIES,
@@ -17,20 +18,6 @@ type AlertDecision = "Notify" | "Suppressed";
 
 const SNOOZE_DAYS = [7, 14, 30] as const;
 
-function categoryLabel(category: AlertCategory): string {
-  switch (category) {
-    case "Cpu": return "CPU";
-    case "Memory": return "Memory";
-    case "Swap": return "Swap";
-    case "Storage": return "Storage";
-    case "Network": return "Network";
-  }
-}
-
-function formatSnooze(until: number): string {
-  return `Snoozed until ${new Date(until).toLocaleDateString()}`;
-}
-
 async function decisionForSignal(signal: HealthSignal, preference: AlertPreference): Promise<AlertDecision | null> {
   return invoke<AlertDecision | null>("alert_decision_for_signal", {
     kind: signal.kind,
@@ -42,6 +29,8 @@ async function decisionForSignal(signal: HealthSignal, preference: AlertPreferen
 }
 
 export function AlertControls() {
+  const { t } = useTranslation("alerts");
+
   const [preferences, setPreferences] = useState<AlertPreference[]>(() => restoreExpiredSnoozes(readAlertPreferences()));
   const [health, setHealth] = useState<HealthSnapshot | null>(null);
   const [decisions, setDecisions] = useState<Partial<Record<AlertCategory, AlertDecision>>>({});
@@ -97,17 +86,21 @@ export function AlertControls() {
   }
 
   function preferenceLabel(preference: AlertPreference): string {
-    if (preference.state === "Snoozed" && preference.snoozedUntil !== null) return formatSnooze(preference.snoozedUntil);
-    if (preference.state === "Dismissed") return "Dismissed";
-    return "Active";
+    if (preference.state === "Snoozed" && preference.snoozedUntil !== null) {
+      return t("preferences.snoozedUntil", {
+        date: new Date(preference.snoozedUntil).toLocaleDateString(),
+      });
+    }
+    if (preference.state === "Dismissed") return t("preferences.dismissed");
+    return t("preferences.active");
   }
 
   return (
     <section className="card alert-controls" aria-labelledby="alert-controls-title">
       <div>
-        <p className="label">ALERT CONTROLS</p>
-        <h2 id="alert-controls-title">Routine warning controls</h2>
-        <p>Control routine warnings without hiding critical events. Critical events are always reported.</p>
+        <p className="label">{t("header.eyebrow")}</p>
+        <h2 id="alert-controls-title">{t("header.title")}</h2>
+        <p>{t("header.description")}</p>
       </div>
       <div className="alert-controls__list">
         {ALERT_CATEGORIES.map((category) => {
@@ -116,22 +109,40 @@ export function AlertControls() {
           return (
             <article className="alert-controls__item" key={category}>
               <div>
-                <strong>{categoryLabel(category)}</strong>
+                <strong>{t(`categories.${category}`)}</strong>
                 <span>{preferenceLabel(preference)}</span>
-                {decisions[category] && <small>{decisions[category] === "Notify" ? "Current signal: notification enabled" : "Current signal: suppressed"}</small>}
+                {decisions[category] && (
+                  <small>
+                    {decisions[category] === "Notify"
+                      ? t("decisions.notificationEnabled")
+                      : t("decisions.suppressed")}
+                  </small>
+                )}
               </div>
               <div className="alert-controls__actions">
-                {preference.state === "Active" && <>
-                  {SNOOZE_DAYS.map((days) => <button className="secondary" key={days} onClick={() => snooze(category, days)}>Snooze {days} days</button>)}
-                  <button className="secondary" onClick={() => dismiss(category)}>Disable routine warnings</button>
-                </>}
-                {preference.state !== "Active" && <button className="secondary" onClick={() => restore(category)}>Restore</button>}
+                {preference.state === "Active" && (
+                  <>
+                    {SNOOZE_DAYS.map((days) => (
+                      <button className="secondary" key={days} onClick={() => snooze(category, days)}>
+                        {t("actions.snooze", { days })}
+                      </button>
+                    ))}
+                    <button className="secondary" onClick={() => dismiss(category)}>
+                      {t("actions.disable")}
+                    </button>
+                  </>
+                )}
+                {preference.state !== "Active" && (
+                  <button className="secondary" onClick={() => restore(category)}>
+                    {t("actions.restore")}
+                  </button>
+                )}
               </div>
             </article>
           );
         })}
       </div>
-      <small>Critical events are always reported and are never affected by these controls. Routine warning preferences are stored locally on this computer.</small>
+      <small>{t("safety.criticalAlwaysReported")}</small>
     </section>
   );
 }
