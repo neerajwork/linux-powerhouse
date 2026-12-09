@@ -381,3 +381,57 @@ test("English and Kannada action labels, privileges, and statuses are complete",
     legacy: "ಹಳೆಯ ದಾಖಲೆ",
   });
 });
+
+
+test("English and Kannada alert resources have matching keys and placeholders", async () => {
+  const english = await loadResource("en/alerts.json");
+  const kannada = await loadResource("kn/alerts.json");
+
+  const englishEntries = collectResourceEntries(english)
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  const kannadaEntries = collectResourceEntries(kannada)
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  assert.deepEqual(kannadaEntries, englishEntries);
+});
+
+test("English alert resources provide all Alert Controls translations", async () => {
+  const alerts = await loadResource("en/alerts.json");
+
+  assert.equal(alerts.header.eyebrow, "ALERT CONTROLS");
+  assert.equal(alerts.header.title, "Routine warning controls");
+  assert.ok(alerts.header.description);
+
+  for (const category of ["Cpu", "Memory", "Swap", "Storage", "Network"]) {
+    assert.ok(alerts.categories[category]);
+  }
+
+  assert.equal(alerts.preferences.active, "Active");
+  assert.equal(alerts.preferences.dismissed, "Dismissed");
+  assert.ok(alerts.preferences.snoozedUntil.includes("{{date}}"));
+  assert.ok(alerts.actions.snooze.includes("{{days}}"));
+  assert.equal(alerts.actions.disable, "Disable routine warnings");
+  assert.equal(alerts.actions.restore, "Restore");
+  assert.ok(alerts.safety.criticalAlwaysReported);
+});
+
+test("Kannada alert resources provide all Alert Controls translations", async () => {
+  const alerts = await loadResource("kn/alerts.json");
+
+  assert.equal(alerts.header.eyebrow, "ಎಚ್ಚರಿಕೆ ನಿಯಂತ್ರಣಗಳು");
+  assert.equal(alerts.header.title, "ಸಾಮಾನ್ಯ ಎಚ್ಚರಿಕೆ ನಿಯಂತ್ರಣಗಳು");
+  assert.ok(alerts.header.description);
+
+  for (const category of ["Cpu", "Memory", "Swap", "Storage", "Network"]) {
+    assert.ok(alerts.categories[category]);
+  }
+
+  assert.equal(alerts.preferences.active, "ಸಕ್ರಿಯ");
+  assert.equal(alerts.preferences.dismissed, "ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ");
+  assert.ok(alerts.preferences.snoozedUntil.includes("{{date}}"));
+  assert.ok(alerts.actions.snooze.includes("{{days}}"));
+  assert.equal(alerts.actions.disable, "ಸಾಮಾನ್ಯ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ");
+  assert.equal(alerts.actions.restore, "ಮರುಸ್ಥಾಪಿಸಿ");
+  assert.ok(alerts.safety.criticalAlwaysReported);
+});

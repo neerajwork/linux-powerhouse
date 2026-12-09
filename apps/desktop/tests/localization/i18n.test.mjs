@@ -12,6 +12,8 @@ import enSystemHealth from "../../src/localization/resources/en/systemHealth.jso
 import knSystemHealth from "../../src/localization/resources/kn/systemHealth.json" with { type: "json" };
 import enActions from "../../src/localization/resources/en/actions.json" with { type: "json" };
 import knActions from "../../src/localization/resources/kn/actions.json" with { type: "json" };
+import enAlerts from "../../src/localization/resources/en/alerts.json" with { type: "json" };
+import knAlerts from "../../src/localization/resources/kn/alerts.json" with { type: "json" };
 
 const resources = {
   en: {
@@ -20,6 +22,7 @@ const resources = {
     dashboard: enDashboard,
     systemHealth: enSystemHealth,
     actions: enActions,
+    alerts: enAlerts,
   },
   kn: {
     app: knApp,
@@ -27,6 +30,7 @@ const resources = {
     dashboard: knDashboard,
     systemHealth: knSystemHealth,
     actions: knActions,
+    alerts: knAlerts,
   },
 };
 
@@ -38,7 +42,7 @@ async function createI18n(lng = "en", customResources = resources) {
     lng,
     fallbackLng: "en",
     supportedLngs: ["en", "kn"],
-    ns: ["app", "common", "dashboard", "systemHealth", "actions"],
+    ns: ["app", "common", "dashboard", "systemHealth", "actions", "alerts"],
     defaultNS: "app",
   });
 
@@ -432,4 +436,95 @@ test("i18next resolves Kannada Health Action labels and statuses", async () => {
   assert.equal(instance.t("statuses.verification.failed", { ns: "actions" }), "ವಿಫಲವಾಗಿದೆ");
   assert.equal(instance.t("statuses.verification.pending", { ns: "actions" }), "ಬಾಕಿ ಇದೆ");
   assert.equal(instance.t("statuses.verification.legacy", { ns: "actions" }), "ಹಳೆಯ ದಾಖಲೆ");
+});
+
+
+test("i18next resolves English Alert Controls translations and interpolation", async () => {
+  const instance = await createI18n();
+
+  assert.equal(
+    instance.t("header.title", { ns: "alerts" }),
+    "Routine warning controls",
+  );
+  assert.equal(
+    instance.t("preferences.snoozedUntil", {
+      ns: "alerts",
+      date: "9 Dec 2026",
+    }),
+    "Snoozed until 9 Dec 2026",
+  );
+  assert.equal(
+    instance.t("actions.snooze", {
+      ns: "alerts",
+      days: 14,
+    }),
+    "Snooze for 14 days",
+  );
+});
+
+test("i18next resolves Kannada Alert Controls translations and interpolation", async () => {
+  const instance = await createI18n("kn");
+
+  assert.equal(
+    instance.t("header.title", { ns: "alerts" }),
+    "ಸಾಮಾನ್ಯ ಎಚ್ಚರಿಕೆ ನಿಯಂತ್ರಣಗಳು",
+  );
+  assert.equal(
+    instance.t("preferences.snoozedUntil", {
+      ns: "alerts",
+      date: "9 Dec 2026",
+    }),
+    "9 Dec 2026 ರವರೆಗೆ ಮುಂದೂಡಲಾಗಿದೆ",
+  );
+  assert.equal(
+    instance.t("actions.snooze", {
+      ns: "alerts",
+      days: 14,
+    }),
+    "14 ದಿನಗಳವರೆಗೆ ಮುಂದೂಡಿ",
+  );
+});
+
+test("i18next switches Alert Controls translations between English and Kannada", async () => {
+  const instance = await createI18n();
+
+  assert.equal(
+    instance.t("preferences.active", { ns: "alerts" }),
+    "Active",
+  );
+
+  await instance.changeLanguage("kn");
+
+  assert.equal(
+    instance.t("preferences.active", { ns: "alerts" }),
+    "ಸಕ್ರಿಯ",
+  );
+
+  await instance.changeLanguage("en");
+
+  assert.equal(
+    instance.t("preferences.active", { ns: "alerts" }),
+    "Active",
+  );
+});
+
+test("i18next falls back to English for missing Kannada Alert Controls translations", async () => {
+  const fallbackResources = {
+    ...resources,
+    kn: {
+      ...resources.kn,
+      alerts: {
+        header: {
+          title: "ಸಾಮಾನ್ಯ ಎಚ್ಚರಿಕೆ ನಿಯಂತ್ರಣಗಳು",
+        },
+      },
+    },
+  };
+
+  const instance = await createI18n("kn", fallbackResources);
+
+  assert.equal(
+    instance.t("actions.restore", { ns: "alerts" }),
+    "Restore",
+  );
 });
